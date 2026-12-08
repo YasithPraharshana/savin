@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savin starter site</title>
+  <!-- applies the saved light/dark choice before first paint (no flash) -->
+  <script>(function(){try{var t=localStorage.getItem('sv-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+  <!-- CSS order: layout, text, component, animate, animate.jss, graft -->
+  <link rel="stylesheet" href="layout.savin.css"><link rel="stylesheet" href="text.savin.css">
+  <link rel="stylesheet" href="component.savin.css"><link rel="stylesheet" href="animate.savin.css">
+  <link rel="stylesheet" href="animate.jss.savin.css"><link rel="stylesheet" href="graft.savin.css">
+  <!-- JS order: data first, then animate.jss, component, graft -->
+  <script src="data.savin.js" defer></script><script src="animate.jss.savin.js" defer></script>
+  <script src="component.savin.js" defer></script><script src="graft.savin.js" defer></script>
+  <style>body{display:block;margin:0}html{scroll-padding-top:72px;scroll-behavior:smooth}</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" sv-scroll-progress></div>
+
+<!-- On a real site put this in partials/header.html and load it with:  <div sv-include="partials/header.html" sv-replace></div> -->
+<nav class="navbar navbar-sticky" sv-spy sv-offset="90">
+  <a class="navbar-brand" href="#top">Savin<span class="text-accent">.</span></a>
+  <button class="navbar-toggle" sv-toggle="#menu" aria-label="Menu"></button>
+  <ul class="navbar-menu" id="menu">
+    <li><a class="navbar-link" href="#features">Features</a></li>
+    <li><a class="navbar-link" href="#stats">Live data</a></li>
+    <li><a class="navbar-link" href="#pricing">Pricing</a></li>
+    <li><a class="navbar-link" href="#contact">Contact</a></li>
+    <li><button class="btn btn-ghost-blue" sv-theme-toggle aria-label="Toggle dark mode"><span class="when-light">Dark</span><span class="when-dark">Light</span></button></li>
+  </ul>
+</nav>
+
+<main id="main">
+  <header id="top" class="section container-lg">
+    <div class="hero hero-center hero-lg">
+      <h1 class="m-0 fs-8 fw-extra lh-tight" sv-split="words" sv-anim="fade-in-up" sv-trigger="load">Build a whole site without a build step</h1>
+      <p class="fs-4" sv-anim="fade-in-up" sv-trigger="load" sv-delay="250">Custom tags, one-attribute charts, live data and ready-made page parts.</p>
+      <p class="cluster cluster-center" sv-anim="fade-in-up" sv-trigger="load" sv-delay="450">
+        <a class="btn btn-lg" href="#pricing" style="background:#fff;color:#1d4ed8">See pricing</a>
+        <button class="btn btn-lg btn-ghost-blue" style="color:#fff;border-color:#fff" sv-open="#welcome">Watch intro</button>
+      </p>
+    </div>
+  </header>
+
+  <section id="features" class="section section-alt">
+    <div class="container-lg stack stack-lg">
+      <h2 class="m-0 text-center">Everything in one folder</h2>
+      <div class="grid-auto" sv-stagger-step="90">
+        <div class="feature" sv-anim="fade-in-up" sv-once><div class="feature-icon">&#9889;</div><h3>No build step</h3><p>Link six stylesheets and four scripts. That is the whole toolchain.</p></div>
+        <div class="feature" sv-anim="fade-in-up" sv-once><div class="feature-icon">&#128200;</div><h3>Charts from one attribute</h3><p><code class="code">settings="{ ... }"</code> holds the data source, the options and the look.</p></div>
+        <div class="feature" sv-anim="fade-in-up" sv-once><div class="feature-icon">&#128241;</div><h3>Responsive by default</h3><p>Navbar, drawer, tabs and dialogs work on touch and keyboard.</p></div>
+        <div class="feature" sv-anim="fade-in-up" sv-once><div class="feature-icon">&#127769;</div><h3>Dark mode</h3><p>One toggle, remembered between visits, charts follow.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats" class="section">
+    <div class="container-lg stack stack-lg">
+      <h2 class="m-0 text-center">Live numbers</h2>
+      <div class="grid-auto grid-auto-sm">
+        <div class="stat"><span class="stat-num" sv-count="12840" sv-format="compact" sv-trigger="view">0</span><span class="stat-label">Visitors</span></div>
+        <div class="stat"><span class="stat-num" sv-count="4.8" sv-decimals="1" sv-suffix=" / 5" sv-trigger="view">0</span><span class="stat-label">Rating</span></div>
+        <div class="stat"><span class="stat-num" sv-count="99.9" sv-decimals="1" sv-suffix="%" sv-trigger="view">0</span><span class="stat-label">Uptime</span></div>
+      </div>
+      <div sv-tabs>
+        <div class="tabs"><a class="tab active" href="#tab-sales">Sales</a><a class="tab" href="#tab-split">Split</a><a class="tab" href="#tab-load">Server load</a></div>
+        <div class="tab-panel" id="tab-sales">
+          <!-- same chart from a server:  settings="{ src:'/api/sales.json', path:'rows', labelField:'month', valueField:'total', poll:10000, ... }" -->
+          <sv-bar-chart settings="{ title:'Sales per month', labels:['Jan','Feb','Mar','Apr','May','Jun'], values:[42,58,35,71,64,88], height:280, palette:'ocean', radius:6, card:true, legend:false }"></sv-bar-chart>
+        </div>
+        <div class="tab-panel" id="tab-split">
+          <sv-donut-chart settings="{ title:'Traffic', data:[{label:'Search',value:48},{label:'Direct',value:27},{label:'Social',value:17},{label:'Other',value:8}], height:280, hole:60, card:true }"></sv-donut-chart>
+        </div>
+        <div class="tab-panel" id="tab-load">
+          <sv-gauge settings="{ value:64, min:0, max:100, thresholds:[[60,'#10b981'],[85,'#f59e0b'],[100,'#ef4444']], height:220 }"></sv-gauge>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section section-alt">
+    <div class="container-lg stack stack-lg">
+      <h2 class="m-0 text-center">Pricing</h2>
+      <div class="grid-auto" sv-stagger-step="100">
+        <div class="price-card" sv-anim="fade-in-up" sv-once><b>Free</b><div class="price">$0<small>/mo</small></div><p class="m-0 text-muted">For small projects.</p><button class="btn btn-ghost-blue">Start</button></div>
+        <div class="price-card price-card-featured" sv-anim="fade-in-up" sv-once><b>Pro</b><span class="badge badge-blue">Popular</span><div class="price">$12<small>/mo</small></div><p class="m-0 text-muted">Everything you need.</p><button class="btn btn-blue">Choose Pro</button></div>
+        <div class="price-card" sv-anim="fade-in-up" sv-once><b>Team</b><div class="price">$39<small>/mo</small></div><p class="m-0 text-muted">Shared workspaces.</p><button class="btn btn-ghost-blue">Contact us</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <div class="container-md stack">
+      <h2 class="m-0">Contact</h2>
+      <div class="alert alert-info alert-dismissible" sv-dismissible sv-remember="starter-note"><span>This form validates in the page. Add <code class="code">sv-post="/api/contact"</code> to send it to your server.</span><button class="close-btn" sv-dismiss aria-label="Close">&times;</button></div>
+      <!-- real site: <form sv-validate sv-post="/api/contact" sv-success="Thanks, we will reply soon."> -->
+      <form id="contact-form" sv-validate class="stack">
+        <div class="form-row">
+          <div class="form-group"><label for="c-name">Name</label><input class="input" id="c-name" name="name" required></div>
+          <div class="form-group"><label for="c-mail">Email</label><input class="input" id="c-mail" name="email" type="email" required data-msg="Please enter a valid email"></div>
+        </div>
+        <div class="form-group"><label for="c-msg">Message</label><textarea class="textarea" id="c-msg" name="message" rows="4" required minlength="10"></textarea></div>
+        <div><button class="btn btn-blue">Send message</button></div>
+        <div sv-form-message></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container-lg">
+    <div class="footer-grid">
+      <div><div class="footer-title">Savin</div><p class="m-0">CSS + JS for sites without a build step.</p></div>
+      <div><div class="footer-title">Product</div><a class="footer-link" href="#features">Features</a><a class="footer-link" href="#pricing">Pricing</a></div>
+      <div><div class="footer-title">Help</div><a class="footer-link" href="#contact">Contact</a><a class="footer-link" href="library-Documentation.html">Documentation</a></div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 Savin starter</div>
+  </div>
+</footer>
+
+<dialog class="modal" id="welcome">
+  <div class="modal-header">Welcome <button class="close-btn" sv-close aria-label="Close">&times;</button></div>
+  <p>This dialog is a native &lt;dialog&gt;: Esc closes it, focus is trapped, the page behind does not scroll.</p>
+  <div class="modal-footer"><button class="btn btn-blue" sv-close>Got it</button></div>
+</dialog>
+
+<button class="back-to-top" sv-top aria-label="Back to top">&uarr;</button>
+<script>
+  // demo only: show the toast instead of sending the form
+  document.getElementById('contact-form').addEventListener('submit', function (e) {
+    e.preventDefault(); Savin.ui.toast('Thanks! (demo, nothing was sent)', { cls: 'bg-emerald-600 text-white' }); e.target.reset();
+  });
+</script>
+</body>
+</html>

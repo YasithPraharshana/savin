@@ -1,0 +1,284 @@
+/* animate.jss.savin.css   (Rules: 258)
+   State styles for animations driven from HTML attributes and JavaScript.
+   REQUIRED PAIR: animate.jss.savin.css + animate.jss.savin.js   (load AFTER animate.savin.css)
+
+   HTML:   <div sv-anim="fade-in-up" sv-trigger="view" sv-dur="700" sv-delay="100" sv-ease="out-expo" sv-once>
+   JS:     Savin.anim.play(el, 'tada')   Savin.anim.replay(el)   Savin.anim.stagger(list, {step: 80})
+   Tag:    <sv-animate anim="zoom-in" trigger="view">...</sv-animate>
+   v2 TIP: add this inline script in <head> (before the stylesheet paints) to avoid a flash of visible content:
+           <script>document.documentElement.classList.add('sv-js')</script>
+   v2 NO-JS: .sv-reveal-up / -down / -left / -right / -zoom / (plain .sv-reveal) reveal on scroll with CSS only (view() timelines).
+*/
+
+/* ===== 1. no flash of content: elements that wait for a trigger stay hidden until JS plays them =====
+   v3 FIX: the old "show again" overrides for hover / click / focus / manual (and for fade-out / slide-out) had LOWER specificity
+   than the hiding rule, so those elements stayed invisible forever. Now the hiding rule only matches elements that really wait:
+   no trigger, view, or slide (a slide trigger is fired by component.savin.js when <sv-slide> becomes active). */
+html.sv-js [sv-anim]:is(:not([sv-trigger]), [sv-trigger*="view"], [sv-trigger*="slide"]):not([sv-trigger*="load"]):not(.sv-played):not(.sv-playing):not([sv-anim^="fade-out"]):not([sv-anim^="slide-out"]):not([sv-anim^="zoom-out-fade"]),
+html.sv-js sv-animate:is(:not([trigger]), [trigger*="view"], [trigger*="slide"]):not([trigger*="load"]):not(.sv-played):not(.sv-playing):not([anim^="fade-out"]):not([anim^="slide-out"]):not([anim^="zoom-out-fade"]) { opacity: 0; }
+html:not(.sv-js) [sv-anim] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { html.sv-js [sv-anim], html.sv-js sv-animate { opacity: 1 !important; } }
+
+sv-animate { display: block; } sv-animate[inline] { display: inline-block; } sv-animate[contents] { display: contents; }
+
+/* ===== 2. state classes written by the JS (use them in your own CSS) ===== */
+.sv-playing { will-change: transform, opacity; }
+.sv-played { opacity: 1; }
+.sv-ended { will-change: auto; }
+.sv-paused { animation-play-state: paused !important; }
+
+/* ===== 3. attribute -> css variable bridge (used when the JS has not set inline vars yet) ===== */
+[sv-dur="fast"] { --dur: .3s; } [sv-dur="faster"] { --dur: .15s; } [sv-dur="slow"] { --dur: 1.2s; } [sv-dur="slower"] { --dur: 2.4s; }
+[sv-ease="out-expo"] { --ease: cubic-bezier(.16,1,.3,1); } [sv-ease="out-back"] { --ease: cubic-bezier(.34,1.56,.64,1); }
+[sv-ease="in-out-cubic"] { --ease: cubic-bezier(.65,0,.35,1); } [sv-ease="spring"] { --ease: cubic-bezier(.5,1.6,.4,.9); }
+[sv-ease="linear"] { --ease: linear; } [sv-ease="in"] { --ease: ease-in; } [sv-ease="out"] { --ease: ease-out; } [sv-ease="in-out"] { --ease: ease-in-out; }
+
+/* ===== 4. number counter  <b sv-count="1280" sv-format="compact"> ===== */
+[sv-count] { font-variant-numeric: tabular-nums; }
+[sv-count].sv-counting { will-change: contents; }
+
+/* ===== 5. split text  <h2 sv-split="chars" sv-anim="fade-in-up" sv-stagger="30"> ===== */
+.sv-word, .sv-char { display: inline-block; white-space: pre; }
+[sv-split] { opacity: 1 !important; }
+[sv-split] .sv-char, [sv-split] .sv-word { opacity: 0; }
+[sv-split].sv-played .sv-char, [sv-split].sv-played .sv-word, [sv-split].sv-playing .sv-char, [sv-split].sv-playing .sv-word { opacity: 1; }
+
+/* ===== 6. data-driven feedback: JS adds these when Savin.data refreshes a bound element ===== */
+[sv-bind].sv-loading { opacity: .55; transition: opacity .2s; }
+[sv-bind].sv-error { outline: 1px dashed #dc2626; outline-offset: 2px; }
+.sv-flash { animation: sv-flash-bg .9s ease-out; }
+@keyframes sv-flash-bg { from { background-color: color-mix(in srgb, var(--accent, #2563eb) 25%, transparent); } to { background-color: transparent; } }
+
+/* ---- sv-dur="N" (ms) fallback ---- */
+[sv-dur="50"] { --dur: 50ms; }
+[sv-dur="100"] { --dur: 100ms; }
+[sv-dur="150"] { --dur: 150ms; }
+[sv-dur="200"] { --dur: 200ms; }
+[sv-dur="250"] { --dur: 250ms; }
+[sv-dur="300"] { --dur: 300ms; }
+[sv-dur="350"] { --dur: 350ms; }
+[sv-dur="400"] { --dur: 400ms; }
+[sv-dur="450"] { --dur: 450ms; }
+[sv-dur="500"] { --dur: 500ms; }
+[sv-dur="550"] { --dur: 550ms; }
+[sv-dur="600"] { --dur: 600ms; }
+[sv-dur="650"] { --dur: 650ms; }
+[sv-dur="700"] { --dur: 700ms; }
+[sv-dur="750"] { --dur: 750ms; }
+[sv-dur="800"] { --dur: 800ms; }
+[sv-dur="850"] { --dur: 850ms; }
+[sv-dur="900"] { --dur: 900ms; }
+[sv-dur="950"] { --dur: 950ms; }
+[sv-dur="1000"] { --dur: 1000ms; }
+[sv-dur="1050"] { --dur: 1050ms; }
+[sv-dur="1100"] { --dur: 1100ms; }
+[sv-dur="1150"] { --dur: 1150ms; }
+[sv-dur="1200"] { --dur: 1200ms; }
+[sv-dur="1250"] { --dur: 1250ms; }
+[sv-dur="1300"] { --dur: 1300ms; }
+[sv-dur="1350"] { --dur: 1350ms; }
+[sv-dur="1400"] { --dur: 1400ms; }
+[sv-dur="1450"] { --dur: 1450ms; }
+[sv-dur="1500"] { --dur: 1500ms; }
+[sv-dur="1550"] { --dur: 1550ms; }
+[sv-dur="1600"] { --dur: 1600ms; }
+[sv-dur="1650"] { --dur: 1650ms; }
+[sv-dur="1700"] { --dur: 1700ms; }
+[sv-dur="1750"] { --dur: 1750ms; }
+[sv-dur="1800"] { --dur: 1800ms; }
+[sv-dur="1850"] { --dur: 1850ms; }
+[sv-dur="1900"] { --dur: 1900ms; }
+[sv-dur="1950"] { --dur: 1950ms; }
+[sv-dur="2000"] { --dur: 2000ms; }
+[sv-dur="2050"] { --dur: 2050ms; }
+[sv-dur="2100"] { --dur: 2100ms; }
+[sv-dur="2150"] { --dur: 2150ms; }
+[sv-dur="2200"] { --dur: 2200ms; }
+[sv-dur="2250"] { --dur: 2250ms; }
+[sv-dur="2300"] { --dur: 2300ms; }
+[sv-dur="2350"] { --dur: 2350ms; }
+[sv-dur="2400"] { --dur: 2400ms; }
+[sv-dur="2450"] { --dur: 2450ms; }
+[sv-dur="2500"] { --dur: 2500ms; }
+[sv-dur="2550"] { --dur: 2550ms; }
+[sv-dur="2600"] { --dur: 2600ms; }
+[sv-dur="2650"] { --dur: 2650ms; }
+[sv-dur="2700"] { --dur: 2700ms; }
+[sv-dur="2750"] { --dur: 2750ms; }
+[sv-dur="2800"] { --dur: 2800ms; }
+[sv-dur="2850"] { --dur: 2850ms; }
+[sv-dur="2900"] { --dur: 2900ms; }
+[sv-dur="2950"] { --dur: 2950ms; }
+[sv-dur="3000"] { --dur: 3000ms; }
+
+/* ---- sv-delay="N" (ms) fallback ---- */
+[sv-delay="0"] { --delay: 0ms; }
+[sv-delay="50"] { --delay: 50ms; }
+[sv-delay="100"] { --delay: 100ms; }
+[sv-delay="150"] { --delay: 150ms; }
+[sv-delay="200"] { --delay: 200ms; }
+[sv-delay="250"] { --delay: 250ms; }
+[sv-delay="300"] { --delay: 300ms; }
+[sv-delay="350"] { --delay: 350ms; }
+[sv-delay="400"] { --delay: 400ms; }
+[sv-delay="450"] { --delay: 450ms; }
+[sv-delay="500"] { --delay: 500ms; }
+[sv-delay="550"] { --delay: 550ms; }
+[sv-delay="600"] { --delay: 600ms; }
+[sv-delay="650"] { --delay: 650ms; }
+[sv-delay="700"] { --delay: 700ms; }
+[sv-delay="750"] { --delay: 750ms; }
+[sv-delay="800"] { --delay: 800ms; }
+[sv-delay="850"] { --delay: 850ms; }
+[sv-delay="900"] { --delay: 900ms; }
+[sv-delay="950"] { --delay: 950ms; }
+[sv-delay="1000"] { --delay: 1000ms; }
+[sv-delay="1050"] { --delay: 1050ms; }
+[sv-delay="1100"] { --delay: 1100ms; }
+[sv-delay="1150"] { --delay: 1150ms; }
+[sv-delay="1200"] { --delay: 1200ms; }
+[sv-delay="1250"] { --delay: 1250ms; }
+[sv-delay="1300"] { --delay: 1300ms; }
+[sv-delay="1350"] { --delay: 1350ms; }
+[sv-delay="1400"] { --delay: 1400ms; }
+[sv-delay="1450"] { --delay: 1450ms; }
+[sv-delay="1500"] { --delay: 1500ms; }
+[sv-delay="1550"] { --delay: 1550ms; }
+[sv-delay="1600"] { --delay: 1600ms; }
+[sv-delay="1650"] { --delay: 1650ms; }
+[sv-delay="1700"] { --delay: 1700ms; }
+[sv-delay="1750"] { --delay: 1750ms; }
+[sv-delay="1800"] { --delay: 1800ms; }
+[sv-delay="1850"] { --delay: 1850ms; }
+[sv-delay="1900"] { --delay: 1900ms; }
+[sv-delay="1950"] { --delay: 1950ms; }
+[sv-delay="2000"] { --delay: 2000ms; }
+[sv-delay="2050"] { --delay: 2050ms; }
+[sv-delay="2100"] { --delay: 2100ms; }
+[sv-delay="2150"] { --delay: 2150ms; }
+[sv-delay="2200"] { --delay: 2200ms; }
+[sv-delay="2250"] { --delay: 2250ms; }
+[sv-delay="2300"] { --delay: 2300ms; }
+[sv-delay="2350"] { --delay: 2350ms; }
+[sv-delay="2400"] { --delay: 2400ms; }
+[sv-delay="2450"] { --delay: 2450ms; }
+[sv-delay="2500"] { --delay: 2500ms; }
+[sv-delay="2550"] { --delay: 2550ms; }
+[sv-delay="2600"] { --delay: 2600ms; }
+[sv-delay="2650"] { --delay: 2650ms; }
+[sv-delay="2700"] { --delay: 2700ms; }
+[sv-delay="2750"] { --delay: 2750ms; }
+[sv-delay="2800"] { --delay: 2800ms; }
+[sv-delay="2850"] { --delay: 2850ms; }
+[sv-delay="2900"] { --delay: 2900ms; }
+[sv-delay="2950"] { --delay: 2950ms; }
+[sv-delay="3000"] { --delay: 3000ms; }
+
+/* ---- sv-iter="N" ---- */
+[sv-iter="1"] { --iter: 1; }
+[sv-iter="2"] { --iter: 2; }
+[sv-iter="3"] { --iter: 3; }
+[sv-iter="4"] { --iter: 4; }
+[sv-iter="5"] { --iter: 5; }
+[sv-iter="6"] { --iter: 6; }
+[sv-iter="7"] { --iter: 7; }
+[sv-iter="8"] { --iter: 8; }
+[sv-iter="9"] { --iter: 9; }
+[sv-iter="10"] { --iter: 10; }
+[sv-iter="infinite"], [sv-iter="loop"] { --iter: infinite; }
+
+/* ---- sv-dir ---- */
+[sv-dir="reverse"] { --dir: reverse; }
+[sv-dir="alternate"] { --dir: alternate; }
+[sv-dir="alternate-reverse"] { --dir: alternate-reverse; }
+
+/* ---- sv-fill ---- */
+[sv-fill="none"] { --fill: none; }
+[sv-fill="forwards"] { --fill: forwards; }
+[sv-fill="backwards"] { --fill: backwards; }
+[sv-fill="both"] { --fill: both; }
+
+/* ---- hover / focus helpers (CSS only, no JS needed) ---- */
+.sv-hover-pause:hover { animation-play-state: paused; }
+.sv-hover-run { animation-play-state: paused; } .sv-hover-run:hover { animation-play-state: running; }
+.sv-hover-lift { transition: translate .2s ease, box-shadow .2s ease; } .sv-hover-lift:hover { translate: 0 -4px; box-shadow: 0 10px 24px rgba(15,23,42,.14); }
+.sv-hover-grow { transition: scale .2s ease; } .sv-hover-grow:hover { scale: 1.04; }
+.sv-press { transition: scale .12s ease; } .sv-press:active { scale: .96; }
+
+/* ---- stagger helper variables  --i is set by the JS on every child ---- */
+[sv-stagger-step="10"] > * { animation-delay: calc(var(--i, 0) * 10ms); }
+[sv-stagger-step="20"] > * { animation-delay: calc(var(--i, 0) * 20ms); }
+[sv-stagger-step="30"] > * { animation-delay: calc(var(--i, 0) * 30ms); }
+[sv-stagger-step="40"] > * { animation-delay: calc(var(--i, 0) * 40ms); }
+[sv-stagger-step="50"] > * { animation-delay: calc(var(--i, 0) * 50ms); }
+[sv-stagger-step="60"] > * { animation-delay: calc(var(--i, 0) * 60ms); }
+[sv-stagger-step="70"] > * { animation-delay: calc(var(--i, 0) * 70ms); }
+[sv-stagger-step="80"] > * { animation-delay: calc(var(--i, 0) * 80ms); }
+[sv-stagger-step="90"] > * { animation-delay: calc(var(--i, 0) * 90ms); }
+[sv-stagger-step="100"] > * { animation-delay: calc(var(--i, 0) * 100ms); }
+[sv-stagger-step="110"] > * { animation-delay: calc(var(--i, 0) * 110ms); }
+[sv-stagger-step="120"] > * { animation-delay: calc(var(--i, 0) * 120ms); }
+[sv-stagger-step="130"] > * { animation-delay: calc(var(--i, 0) * 130ms); }
+[sv-stagger-step="140"] > * { animation-delay: calc(var(--i, 0) * 140ms); }
+[sv-stagger-step="150"] > * { animation-delay: calc(var(--i, 0) * 150ms); }
+[sv-stagger-step="160"] > * { animation-delay: calc(var(--i, 0) * 160ms); }
+[sv-stagger-step="170"] > * { animation-delay: calc(var(--i, 0) * 170ms); }
+[sv-stagger-step="180"] > * { animation-delay: calc(var(--i, 0) * 180ms); }
+[sv-stagger-step="190"] > * { animation-delay: calc(var(--i, 0) * 190ms); }
+[sv-stagger-step="200"] > * { animation-delay: calc(var(--i, 0) * 200ms); }
+[sv-stagger-step="210"] > * { animation-delay: calc(var(--i, 0) * 210ms); }
+[sv-stagger-step="220"] > * { animation-delay: calc(var(--i, 0) * 220ms); }
+[sv-stagger-step="230"] > * { animation-delay: calc(var(--i, 0) * 230ms); }
+[sv-stagger-step="240"] > * { animation-delay: calc(var(--i, 0) * 240ms); }
+[sv-stagger-step="250"] > * { animation-delay: calc(var(--i, 0) * 250ms); }
+[sv-stagger-step="260"] > * { animation-delay: calc(var(--i, 0) * 260ms); }
+[sv-stagger-step="270"] > * { animation-delay: calc(var(--i, 0) * 270ms); }
+[sv-stagger-step="280"] > * { animation-delay: calc(var(--i, 0) * 280ms); }
+[sv-stagger-step="290"] > * { animation-delay: calc(var(--i, 0) * 290ms); }
+[sv-stagger-step="300"] > * { animation-delay: calc(var(--i, 0) * 300ms); }
+[sv-stagger-step="310"] > * { animation-delay: calc(var(--i, 0) * 310ms); }
+[sv-stagger-step="320"] > * { animation-delay: calc(var(--i, 0) * 320ms); }
+[sv-stagger-step="330"] > * { animation-delay: calc(var(--i, 0) * 330ms); }
+[sv-stagger-step="340"] > * { animation-delay: calc(var(--i, 0) * 340ms); }
+[sv-stagger-step="350"] > * { animation-delay: calc(var(--i, 0) * 350ms); }
+[sv-stagger-step="360"] > * { animation-delay: calc(var(--i, 0) * 360ms); }
+[sv-stagger-step="370"] > * { animation-delay: calc(var(--i, 0) * 370ms); }
+[sv-stagger-step="380"] > * { animation-delay: calc(var(--i, 0) * 380ms); }
+[sv-stagger-step="390"] > * { animation-delay: calc(var(--i, 0) * 390ms); }
+[sv-stagger-step="400"] > * { animation-delay: calc(var(--i, 0) * 400ms); }
+[sv-stagger-step="410"] > * { animation-delay: calc(var(--i, 0) * 410ms); }
+[sv-stagger-step="420"] > * { animation-delay: calc(var(--i, 0) * 420ms); }
+[sv-stagger-step="430"] > * { animation-delay: calc(var(--i, 0) * 430ms); }
+[sv-stagger-step="440"] > * { animation-delay: calc(var(--i, 0) * 440ms); }
+[sv-stagger-step="450"] > * { animation-delay: calc(var(--i, 0) * 450ms); }
+[sv-stagger-step="460"] > * { animation-delay: calc(var(--i, 0) * 460ms); }
+[sv-stagger-step="470"] > * { animation-delay: calc(var(--i, 0) * 470ms); }
+[sv-stagger-step="480"] > * { animation-delay: calc(var(--i, 0) * 480ms); }
+[sv-stagger-step="490"] > * { animation-delay: calc(var(--i, 0) * 490ms); }
+[sv-stagger-step="500"] > * { animation-delay: calc(var(--i, 0) * 500ms); }
+
+/* ===== 7. v2: print, reduced-motion and split-text safety ===== */
+@media print { html.sv-js [sv-anim], html.sv-js sv-animate, [sv-split] .sv-char, [sv-split] .sv-word { opacity: 1 !important; animation: none !important; translate: none !important; scale: none !important; } }
+@media (prefers-reduced-motion: reduce) { [sv-split] .sv-char, [sv-split] .sv-word { opacity: 1; } }
+
+/* ===== 8. v2: CSS-only scroll reveal (no JS). Browsers without animation-timeline simply show the content ===== */
+@keyframes sv-rv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sv-rv-up { from { opacity: 0; translate: 0 32px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sv-rv-down { from { opacity: 0; translate: 0 -32px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sv-rv-left { from { opacity: 0; translate: -32px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes sv-rv-right { from { opacity: 0; translate: 32px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes sv-rv-zoom { from { opacity: 0; scale: .85 .85; } to { opacity: 1; scale: 1 1; } }
+@supports (animation-timeline: view()) {
+  .sv-reveal, .sv-reveal-up, .sv-reveal-down, .sv-reveal-left, .sv-reveal-right, .sv-reveal-zoom { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  .sv-reveal { animation-name: sv-rv-fade; } .sv-reveal-up { animation-name: sv-rv-up; } .sv-reveal-down { animation-name: sv-rv-down; }
+  .sv-reveal-left { animation-name: sv-rv-left; } .sv-reveal-right { animation-name: sv-rv-right; } .sv-reveal-zoom { animation-name: sv-rv-zoom; }
+  .sv-reveal-late { animation-range: entry 25% entry 90%; } .sv-reveal-slow { animation-range: entry 0% cover 40%; }
+}
+@media (prefers-reduced-motion: reduce) { .sv-reveal, .sv-reveal-up, .sv-reveal-down, .sv-reveal-left, .sv-reveal-right, .sv-reveal-zoom { animation: none; } }
+
+/* ===== 9. v3: data.savin.js hooks ===== */
+sv-source { display: none !important; }
+[sv-refresh] { cursor: pointer; }
+[sv-refresh].sv-loading { opacity: .6; pointer-events: none; }
+[sv-bind].sv-loading:not(.sv-played) { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .sv-flash { animation: none; } }
