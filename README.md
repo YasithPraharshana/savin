@@ -3,7 +3,7 @@
 Custom HTML tags and attributes that render and control UI, charts, animation, data and whole website pages. No build step.
 
 - `library-Documentation.html`: live demos and copyable code for everything (needs all the files below next to it)
-- `starter.html`: a complete one-page site (navbar, hero, charts, tabs, pricing, form, footer) to copy from
+- `website.html` and `website2.html`: complete example websites you can copy and adapt
 
 ## Files and pairs
 
@@ -73,6 +73,8 @@ JSON is sent (multipart when a file is chosen), `<meta name="csrf-token">` goes 
 
 ### Savin menu kit (M01–M40)
 
+The full framework and menu guide, including a live menu preview and the M01–M40 layout index, is in `library-Documentation.html` under **Savin menu kit**.
+
 Load `component.savin.css` and `component.savin.js`. Pick a menu layout with `type`; set the brand, hidden modules, destinations, and optional items with attributes:
 
 ```html
@@ -80,6 +82,13 @@ Load `component.savin.css` and `component.savin.js`. Pick a menu layout with `ty
   links='{"home":"/","products":"/products","services":"/services","about":"/about","contact":"/contact"}'
   hide="search settings">
 </sv-menu>
+```
+
+The same options work with the attribute form:
+
+```html
+<div sv-menu="M15" brand="Acme" lang="en" hide="search settings"
+  items='[{"label":"Dashboard","href":"/dashboard"},{"label":"Help","href":"/help"}]'></div>
 ```
 
 Or render into an existing container from JavaScript:
@@ -108,7 +117,7 @@ The generated menus use reusable `data-sm-*` controls for toggles, close buttons
 
 ## What changed in this version
 
-New: `settings` attribute, fetch options on charts (`params body timeout retry credentials srcType`), `el.configure()`, website kit (JS + CSS), forms in `data.savin.js`, layout helpers, `starter.html`, new docs sections.
+New: `settings` attribute, fetch options on charts (`params body timeout retry credentials srcType`), `el.configure()`, website and Savin menu kits (JS + CSS), forms in `data.savin.js`, layout helpers, and updated documentation.
 
 Fixed:
 - `<div sv-chart>` hosts collapsed to height 0 (no CSS for the attribute selector) and ignored runtime attribute changes.
