@@ -10,7 +10,7 @@ Custom HTML tags and attributes that render and control UI, charts, animation, d
 | Pair (load together) | What it does |
 |---|---|
 | `layout.savin.css`, `text.savin.css` | utilities: layout, spacing, type, colour, page helpers (`stack cluster grid-auto container-*`) |
-| `component.savin.css` + `component.savin.js` | components and the website kit: navbar, drawer, tabs, dialog, dropdown, theme toggle, lightbox, includes, validation, `<sv-slideshow>`, `Savin.ui.toast()` |
+| `component.savin.css` + `component.savin.js` | components and the website kit: navbar, drawer, tabs, dialog, dropdown, theme toggle, lightbox, includes, validation, `<sv-slideshow>`, `<sv-menu>`, `Savin.ui.toast()` |
 | `animate.savin.css` | keyframes, `anim-*` presets, transitions, transforms, filters |
 | `animate.jss.savin.css` + `animate.jss.savin.js` | `sv-anim`, `sv-trigger`, `sv-count`, `sv-split`, `<sv-animate>` |
 | `graft.savin.css` + `graft.savin.js` | `<sv-*-chart>` tags (SVG, 2,000+ points) |
@@ -70,6 +70,38 @@ JSON is sent (multipart when a file is chosen), `<meta name="csrf-token">` goes 
 ## Website kit (component.savin.js + component.savin.css)
 
 `sv-toggle="#id"` navbar menu / drawer, `<div sv-tabs>`, `sv-open` / `sv-close` on `<dialog class="modal">`, click + keyboard `.dropdown`, `sv-theme-toggle`, `sv-copy`, `sv-top`, `sv-spy`, `sv-dismiss`, `sv-zoom` lightbox, `sv-include` + `sv-current`, `form[sv-validate]`, `.accordion[sv-exclusive]`. Page blocks: `.navbar .section .hero-center .feature .price-card .testimonial .cta-band .steps .footer .card-header/body/footer .prose .input-group .btn-group .table-responsive`.
+
+### Savin menu kit (M01–M40)
+
+Load `component.savin.css` and `component.savin.js`. Pick a menu layout with `type`; set the brand, hidden modules, destinations, and optional items with attributes:
+
+```html
+<sv-menu type="M01" brand="Acme" lang="en"
+  links='{"home":"/","products":"/products","services":"/services","about":"/about","contact":"/contact"}'
+  hide="search settings">
+</sv-menu>
+```
+
+Or render into an existing container from JavaScript:
+
+```html
+<div id="site-menu"></div>
+<script>
+  function addSavinMenu() {
+    SavinMenu.render('M15', '#site-menu', {
+      brand: 'Acme',
+      lang: 'en',
+      items: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Help', href: '/help' }]
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSavinMenu);
+  else addSavinMenu();
+</script>
+```
+
+`SavinMenu.list()` returns the available IDs; `SavinMenu.html(type, options)` returns markup; `SavinMenu.setLang('si'|'ta'|'en')`, `setTheme('light'|'dark')`, `toggleModule(name, enabled)`, `setHiddenMods([...])`, `open(selector)`, `close(selector)`, and `relayout()` control mounted menus. Custom item labels are preserved during language changes; use item `key` values from the built-in words or `SavinMenu.addWords({ key: ['සිංහල', 'தமிழ்', 'English'] })` for translated items. The custom element rerenders when its configuration attributes change. A custom `<template>` can provide your own `.sm-root` markup; its content must include that root class.
+
+The generated menus use reusable `data-sm-*` controls for toggles, close buttons, accordions, language/theme switches, drill-down panes, current links, selections, and wizard steps. These controls can also be added to your own `.sm-root` markup. `SavinMenu` is also available as `Savin.menu` and through `Savin.ui.menu`.
 
 ## Gauge colours
 `thresholds="60:#10b981,85:#f59e0b,100:#ef4444"` (or `thresholds:[[60,'#10b981'],...]` in settings): value up to 60 is green, up to 85 amber, up to 100 red.
