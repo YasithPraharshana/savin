@@ -4587,8 +4587,8 @@
 @media (max-width: 768px) {
   .aside-bar nav { min-height: auto; padding: 12px; gap: 12px; }
   .nav-header { padding-bottom: 10px; }
-  .nav-list { flex-direction: row; justify-content: space-between; gap: 8px; overflow-x: auto; }
-  .nav-link { flex: 1; justify-content: center; white-space: nowrap; padding: 8px 10px; }
+  .nav-list { flex-direction: column; gap: 6px; overflow: visible; }
+  .nav-link { flex: none; justify-content: flex-start; white-space: normal; padding: 8px 10px; }
 }
 
 /* ===== SLIDESHOW  <sv-slideshow> + <sv-slide>   (pairs with component.savin.js) ===== */
