@@ -3,14 +3,14 @@
 Custom HTML tags and attributes that render and control UI, charts, animation, data and whole website pages. No build step.
 
 - `library-Documentation.html`: live demos and copyable code for everything (needs all the files below next to it)
-- `starter.html`: a complete one-page site (navbar, hero, charts, tabs, pricing, form, footer) to copy from
+- `website.html` and `website2.html`: complete example websites you can copy and adapt
 
 ## Files and pairs
 
 | Pair (load together) | What it does |
 |---|---|
 | `layout.savin.css`, `text.savin.css` | utilities: layout, spacing, type, colour, page helpers (`stack cluster grid-auto container-*`) |
-| `component.savin.css` + `component.savin.js` | components and the website kit: navbar, drawer, tabs, dialog, dropdown, theme toggle, lightbox, includes, validation, `<sv-slideshow>`, `Savin.ui.toast()` |
+| `component.savin.css` + `component.savin.js` | components and the website kit: navbar, drawer, tabs, dialog, dropdown, theme toggle, lightbox, includes, validation, `<sv-slideshow>`, `<sv-menu>`, `Savin.ui.toast()` |
 | `animate.savin.css` | keyframes, `anim-*` presets, transitions, transforms, filters |
 | `animate.jss.savin.css` + `animate.jss.savin.js` | `sv-anim`, `sv-trigger`, `sv-count`, `sv-split`, `<sv-animate>` |
 | `graft.savin.css` + `graft.savin.js` | `<sv-*-chart>` tags (SVG, 2,000+ points) |
@@ -71,12 +71,53 @@ JSON is sent (multipart when a file is chosen), `<meta name="csrf-token">` goes 
 
 `sv-toggle="#id"` navbar menu / drawer, `<div sv-tabs>`, `sv-open` / `sv-close` on `<dialog class="modal">`, click + keyboard `.dropdown`, `sv-theme-toggle`, `sv-copy`, `sv-top`, `sv-spy`, `sv-dismiss`, `sv-zoom` lightbox, `sv-include` + `sv-current`, `form[sv-validate]`, `.accordion[sv-exclusive]`. Page blocks: `.navbar .section .hero-center .feature .price-card .testimonial .cta-band .steps .footer .card-header/body/footer .prose .input-group .btn-group .table-responsive`.
 
+### Savin menu kit (M01–M40)
+
+The full framework and menu guide, including a live menu preview and the M01–M40 layout index, is in `library-Documentation.html` under **Savin menu kit**.
+
+Load `component.savin.css` and `component.savin.js`. Pick a menu layout with `type`; set the brand, hidden modules, destinations, and optional items with attributes:
+
+```html
+<sv-menu type="M01" brand="Acme" lang="en"
+  links='{"home":"/","products":"/products","services":"/services","about":"/about","contact":"/contact"}'
+  hide="search settings">
+</sv-menu>
+```
+
+The same options work with the attribute form:
+
+```html
+<div sv-menu="M15" brand="Acme" lang="en" hide="search settings"
+  items='[{"label":"Dashboard","href":"/dashboard"},{"label":"Help","href":"/help"}]'></div>
+```
+
+Or render into an existing container from JavaScript:
+
+```html
+<div id="site-menu"></div>
+<script>
+  function addSavinMenu() {
+    SavinMenu.render('M15', '#site-menu', {
+      brand: 'Acme',
+      lang: 'en',
+      items: [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Help', href: '/help' }]
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSavinMenu);
+  else addSavinMenu();
+</script>
+```
+
+`SavinMenu.list()` returns the available IDs; `SavinMenu.html(type, options)` returns markup; `SavinMenu.setLang('si'|'ta'|'en')`, `setTheme('light'|'dark')`, `toggleModule(name, enabled)`, `setHiddenMods([...])`, `open(selector)`, `close(selector)`, and `relayout()` control mounted menus. Custom item labels are preserved during language changes; use item `key` values from the built-in words or `SavinMenu.addWords({ key: ['සිංහල', 'தமிழ்', 'English'] })` for translated items. The custom element rerenders when its configuration attributes change. A custom `<template>` can provide your own `.sm-root` markup; its content must include that root class.
+
+The generated menus use reusable `data-sm-*` controls for toggles, close buttons, accordions, language/theme switches, drill-down panes, current links, selections, and wizard steps. These controls can also be added to your own `.sm-root` markup. `SavinMenu` is also available as `Savin.menu` and through `Savin.ui.menu`.
+
 ## Gauge colours
 `thresholds="60:#10b981,85:#f59e0b,100:#ef4444"` (or `thresholds:[[60,'#10b981'],...]` in settings): value up to 60 is green, up to 85 amber, up to 100 red.
 
 ## What changed in this version
 
-New: `settings` attribute, fetch options on charts (`params body timeout retry credentials srcType`), `el.configure()`, website kit (JS + CSS), forms in `data.savin.js`, layout helpers, `starter.html`, new docs sections.
+New: `settings` attribute, fetch options on charts (`params body timeout retry credentials srcType`), `el.configure()`, website and Savin menu kits (JS + CSS), forms in `data.savin.js`, layout helpers, and updated documentation.
 
 Fixed:
 - `<div sv-chart>` hosts collapsed to height 0 (no CSS for the attribute selector) and ignored runtime attribute changes.
